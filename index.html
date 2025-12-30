@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ck Blast</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e2f;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #score {
+      margin: 10px;
+      font-size: 18px;
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(8, 50px);
+      grid-template-rows: repeat(8, 50px);
+      gap: 4px;
+      margin-top: 20px;
+    }
+
+    .cell {
+      width: 50px;
+      height: 50px;
+      background: #2f2f46;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .filled {
+      background: #4cafef;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 8px 16px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ck Blast</h1>
+  <div id="score">Score: 0</div>
+  <div id="grid"></div>
+  <button onclick="resetGame()">Reset Game</button>
+
+  <script>
+    const gridSize = 8;
+    const grid = document.getElementById("grid");
+    const scoreText = document.getElementById("score");
+    let score = 0;
+
+    let cells = [];
+
+    function createGrid() {
+      grid.innerHTML = "";
+      cells = [];
+
+      for (let i = 0; i < gridSize * gridSize; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        cell.addEventListener("click", () => {
+          if (!cell.classList.contains("filled")) {
+            cell.classList.add("filled");
+            score += 10;
+            checkLines();
+            updateScore();
+          }
+        });
+
+        grid.appendChild(cell);
+        cells.push(cell);
+      }
+    }
+
+    function checkLines() {
+      // Check rows
+      for (let r = 0; r < gridSize; r++) {
+        let rowFilled = true;
+        for (let c = 0; c < gridSize; c++) {
+          if (!cells[r * gridSize + c].classList.contains("filled")) {
+            rowFilled = false;
+            break;
+          }
+        }
+        if (rowFilled) clearRow(r);
+      }
+
+      // Check columns
+      for (let c = 0; c < gridSize; c++) {
+        let colFilled = true;
+        for (let r = 0; r < gridSize; r++) {
+          if (!cells[r * gridSize + c].classList.contains("filled")) {
+            colFilled = false;
+            break;
+          }
+        }
+        if (colFilled) clearColumn(c);
+      }
+    }
+
+    function clearRow(row) {
+      for (let c = 0; c < gridSize; c++) {
+        cells[row * gridSize + c].classList.remove("filled");
+      }
+      score += 80;
+    }
+
+    function clearColumn(col) {
+      for (let r = 0; r < gridSize; r++) {
+        cells[r * gridSize + col].classList.remove("filled");
+      }
+      score += 80;
+    }
+
+    function updateScore() {
+      scoreText.textContent = "Score: " + score;
+    }
+
+    function resetGame() {
+      score = 0;
+      updateScore();
+      createGrid();
+    }
+
+    createGrid();
+  </script>
+
+</body>
+</html>
